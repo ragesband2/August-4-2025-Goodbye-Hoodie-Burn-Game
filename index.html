@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goodbye Hoodie Burn Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #1a1a2e;
+            color: #fff;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .game-container {
+            width: 800px;
+            height: 600px;
+            position: relative;
+            background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+            border: 3px solid #e94560;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .game-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+        }
+
+        .health-bar {
+            width: 200px;
+            height: 20px;
+            background-color: #333;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .health-fill {
+            height: 100%;
+            background-color: #4caf50;
+            width: 100%;
+            transition: width 0.3s;
+        }
+
+        .level-display {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .score-display {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .timer-display {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff9800;
+        }
+
+        .game-area {
+            position: absolute;
+            top: 50px;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 50px);
+        }
+
+        .road {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            background-color: #333;
+            border-top: 3px dashed #fff;
+        }
+
+        .car {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 30px;
+            background-color: #e94560;
+            border-radius: 5px;
+            transition: left 0.1s;
+            z-index: 50;
+        }
+
+        .car::before {
+            content: "🚗";
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 30px;
+        }
+
+        .building {
+            position: absolute;
+            bottom: 100px;
+            background-color: #555;
+            border: 1px solid #777;
+        }
+
+        .building::after {
+            content: "";
+            position: absolute;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(85, 85, 85, 0.7), rgba(85, 85, 85, 0));
+            transform: scaleY(-1);
+            opacity: 0.5;
+            z-index: -1;
+        }
+
+        .building-window {
+            position: absolute;
+            background-color: #87CEEB;
+            border: 1px solid #5F9EA0;
+        }
+
+        .building.on-fire {
+            background-color: #ff5722;
+            animation: fire 0.5s infinite alternate;
+        }
+
+        @keyframes fire {
+            0% { background-color: #ff5722; }
+            100% { background-color: #ff9800; }
+        }
+
+        .house {
+            position: absolute;
+            bottom: 100px;
+            width: 50px;
+            height: 40px;
+            background-color: #8B4513;
+            border: 1px solid #654321;
+        }
+
+        .house::before {
+            content: "▲";
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 20px;
+            color: #8B0000;
+        }
+
+        .house-window {
+            position: absolute;
+            background-color: #87CEEB;
+            border: 1px solid #5F9EA0;
+        }
+
+        .tree {
+            position: absolute;
+            bottom: 100px;
+            font-size: 30px;
+        }
+
+        .cloud {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.8;
+            animation: drift 20s infinite linear;
+        }
+
+        @keyframes drift {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(900px); }
+        }
+
+        .star {
+            position: absolute;
+            background-color: #fff;
+            border-radius: 50%;
+            animation: twinkle 3s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        .moon {
+            position: absolute;
+            top: 20px;
+            right: 50px;
+            font-size: 50px;
+            opacity: 0.9;
+        }
+
+        .hoodie {
+            position: absolute;
+            font-size: 24px;
+            z-index: 10;
+        }
+
+        .hoodie.on-fire {
+            color: #ff5722;
+            text-shadow: 0 0 10px #ff5722;
+        }
+
+        .hoodie.from-left {
+            animation: moveRight 3s linear forwards;
+        }
+
+        @keyframes moveRight {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(300px); }
+        }
+
+        .power-up {
+            position: absolute;
+            font-size: 24px;
+            z-index: 10;
+            animation: glow 1s infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { text-shadow: 0 0 5px #fff; }
+            100% { text-shadow: 0 0 20px #fff, 0 0 30px #0ff; }
+        }
+
+        .rain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 30;
+            display: none;
+        }
+
+        .rain-drop {
+            position: absolute;
+            width: 2px;
+            height: 15px;
+            background-color: rgba(173, 216, 230, 0.7);
+            animation: fall linear;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-20px); }
+            100% { transform: translateY(620px); }
+        }
+
+        .game-over, .level-complete {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 200;
+            display: none;
+        }
+
+        .game-over h2, .level-complete h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: #e94560;
+        }
+
+        .game-over button, .level-complete button {
+            padding: 10px 20px;
+            background-color: #e94560;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+
+        .game-over button:hover, .level-complete button:hover {
+            background-color: #c13651;
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            z-index: 100;
+        }
+
+        .ai-voice {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 150;
+            display: none;
+        }
+
+        .shield-active {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid #4caf50;
+            z-index: 49;
+            display: none;
+        }
+
+        .water-splash {
+            position: absolute;
+            font-size: 24px;
+            z-index: 40;
+            animation: splash 0.5s forwards;
+        }
+
+        @keyframes splash {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        .catch-effect {
+            position: absolute;
+            font-size: 24px;
+            z-index: 40;
+            animation: catch 0.5s forwards;
+        }
+
+        @keyframes catch {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .level-up-effect {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            z-index: 160;
+            animation: levelUp 1s forwards;
+            display: none;
+        }
+
+        @keyframes levelUp {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+        }
+
+        .health-increase {
+            position: absolute;
+            font-size: 24px;
+            z-index: 40;
+            color: #4caf50;
+            animation: healthIncrease 1s forwards;
+        }
+
+        @keyframes healthIncrease {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-30px); opacity: 0; }
+        }
+
+        .score-popup {
+            position: absolute;
+            font-size: 20px;
+            z-index: 40;
+            color: #FFD700;
+            animation: scorePopup 1s forwards;
+        }
+
+        @keyframes scorePopup {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-40px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="health-bar">
+                <div class="health-fill" id="healthBar"></div>
+            </div>
+            <div class="level-display">Level: <span id="currentLevel">1</span></div>
+            <div class="timer-display">Time: <span id="timer">60</span>s</div>
+            <div class="score-display">Score: <span id="score">0</span></div>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <div class="road"></div>
+            <div class="car" id="car"></div>
+            <div class="shield-active" id="shieldActive"></div>
+            <div class="rain" id="rain"></div>
+            <div class="level-up-effect" id="levelUpEffect">⬆️ LEVEL UP! ⬆️</div>
+        </div>
+
+        <div class="instructions">
+            <p>R: Continuous Rain | SPACEBAR: Catch Items</p>
+            <p>Press R when time is low to level up fast!</p>
+        </div>
+
+        <div class="game-over" id="gameOver">
+            <h2>Game Over!</h2>
+            <p>Your exes burned everything down!</p>
+            <p>Final Score: <span id="finalScore">0</span></p>
+            <button id="restartBtn">Restart Game</button>
+        </div>
+
+        <div class="level-complete" id="levelComplete">
+            <h2>Level Complete!</h2>
+            <p>You survived this round of heartbreak!</p>
+            <p>Score: <span id="levelScore">0</span></p>
+            <button id="nextLevelBtn">Next Level</button>
+        </div>
+
+        <div class="ai-voice" id="aiVoice">
+            <p id="aiMessage">Welcome to Goodbye Hoodie Burn!</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Game variables
+            const gameArea = document.getElementById('gameArea');
+            const car = document.getElementById('car');
+            const healthBar = document.getElementById('healthBar');
+            const currentLevelDisplay = document.getElementById('currentLevel');
+            const scoreDisplay = document.getElementById('score');
+            const timerDisplay = document.getElementById('timer');
+            const rain = document.getElementById('rain');
+            const gameOverScreen = document.getElementById('gameOver');
+            const levelCompleteScreen = document.getElementById('levelComplete');
+            const finalScoreDisplay = document.getElementById('finalScore');
+            const levelScoreDisplay = document.getElementById('levelScore');
+            const restartBtn = document.getElementById('restartBtn');
+            const nextLevelBtn = document.getElementById('nextLevelBtn');
+            const aiVoice = document.getElementById('aiVoice');
+            const aiMessage = document.getElementById('aiMessage');
+            const shieldActive = document.getElementById('shieldActive');
+            const levelUpEffect = document.getElementById('levelUpEffect');
+
+            let carPosition = 50; // percentage from left
+            let health = 100;
+            let score = 0;
+            let currentLevel = 1;
+            let gameActive = true;
+            let buildings = [];
+            let houses = [];
+            let trees = [];
+            let clouds = [];
+            let stars = [];
+            let fallingItems = [];
+            let rainActive = false;
+            let shieldActiveFlag = false;
+            let waterSprayerActive = false;
+            let extraLives = 0;
+            let carSpeed = 5;
+            let carDirection = 1; // 1 for right, -1 for left
+            let timeLeft = 60; // seconds
+            let timerInterval;
+            let rainInterval;
+
+            // Audio context for sound effects
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Sound effects
+            function playSound(type) {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                switch(type) {
+                    case 'rain':
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+                        oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.5);
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.5);
+                        break;
+                    case 'catch':
+                        oscillator.type = 'triangle';
+                        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.2);
+                        break;
+                    case 'fire':
+                        oscillator.type = 'sawtooth';
+                        oscillator.frequency.setValueAtTime(150, audioContext.currentTime);
+                        oscillator.frequency.exponentialRampToValueAtTime(50, audioContext.currentTime + 0.3);
+                        gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.3);
+                        break;
+                    case 'water':
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                        oscillator.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.3);
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.3);
+                        break;
+                    case 'powerup':
+                        oscillator.type = 'square';
+                        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                        oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                        oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.3);
+                        break;
+                    case 'gameover':
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+                        oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 1);
+                        gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 1);
+                        break;
+                    case 'levelcomplete':
+                        oscillator.type = 'triangle';
+                        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                        oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                        oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+                        oscillator.frequency.setValueAtTime(1046.50, audioContext.currentTime + 0.3); // C6
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.5);
+                        break;
+                    case 'levelup':
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                        oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                        oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+                        oscillator.frequency.setValueAtTime(1046.50, audioContext.currentTime + 0.3); // C6
+                        oscillator.frequency.setValueAtTime(1318.51, audioContext.currentTime + 0.4); // E6
+                        gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.6);
+                        break;
+                    case 'timerwarning':
+                        oscillator.type = 'sawtooth';
+                        oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                        oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.2);
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.2);
+                        break;
+                    case 'healthrestore':
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime); // E5
+                        oscillator.frequency.exponentialRampToValueAtTime(1046.50, audioContext.currentTime + 0.3); // C6
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.3);
+                        break;
+                    case 'score':
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime); // G5
+                        oscillator.frequency.setValueAtTime(1046.50, audioContext.currentTime + 0.1); // C6
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.2);
+                        break;
+                }
+            }
+
+            // Initialize game
+            function initGame() {
+                createBackground();
+                createBuildings();
+                createHouses();
+                createTrees();
+                createClouds();
+                createStars();
+                createMoon();
+                startTimer();
+                showAIMessage("Level " + currentLevel + "! Hold R for continuous rain and SPACEBAR to catch items!");
+                gameLoop();
+            }
+
+            // Create background elements
+            function createBackground() {
+                // Background is already set with gradient
+            }
+
+            // Create moon
+            function createMoon() {
+                const moon = document.createElement('div');
+                moon.className = 'moon';
+                moon.textContent = '🌙';
+                gameArea.appendChild(moon);
+            }
+
+            // Create stars
+            function createStars() {
+                for (let i = 0; i < 30; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.style.width = Math.random() * 3 + 'px';
+                    star.style.height = star.style.width;
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 40 + '%';
+                    star.style.animationDelay = Math.random() * 3 + 's';
+                    gameArea.appendChild(star);
+                    stars.push(star);
+                }
+            }
+
+            // Create clouds
+            function createClouds() {
+                for (let i = 0; i < 5; i++) {
+                    const cloud = document.createElement('div');
+                    cloud.className = 'cloud';
+                    cloud.textContent = '☁️';
+                    cloud.style.left = Math.random() * 100 + '%';
+                    cloud.style.top = Math.random() * 30 + '%';
+                    cloud.style.animationDelay = Math.random() * 20 + 's';
+                    cloud.style.animationDuration = (15 + Math.random() * 10) + 's';
+                    gameArea.appendChild(cloud);
+                    clouds.push(cloud);
+                }
+            }
+
+            // Create trees
+            function createTrees() {
+                const treeCount = 3 + Math.floor(currentLevel / 2);
+                
+                for (let i = 0; i < treeCount; i++) {
+                    const tree = document.createElement('div');
+                    tree.className = 'tree';
+                    tree.textContent = '🌲';
+                    tree.style.left = Math.random() * 90 + 5 + '%';
+                    tree.style.bottom = '100px';
+                    gameArea.appendChild(tree);
+                    trees.push(tree);
+                }
+            }
+
+            // Create houses
+            function createHouses() {
+                const houseCount = 2 + currentLevel;
+                
+                for (let i = 0; i < houseCount; i++) {
+                    const house = document.createElement('div');
+                    house.className = 'house';
+                    
+                    const height = 40 + Math.random() * 20;
+                    house.style.width = '50px';
+                    house.style.height = height + 'px';
+                    house.style.left = Math.random() * 90 + 5 + '%';
+                    
+                    // Add windows to house
+                    const window1 = document.createElement('div');
+                    window1.className = 'house-window';
+                    window1.style.width = '10px';
+                    window1.style.height = '10px';
+                    window1.style.top = '5px';
+                    window1.style.left = '10px';
+                    house.appendChild(window1);
+                    
+                    const window2 = document.createElement('div');
+                    window2.className = 'house-window';
+                    window2.style.width = '10px';
+                    window2.style.height = '10px';
+                    window2.style.top = '5px';
+                    window2.style.right = '10px';
+                    house.appendChild(window2);
+                    
+                    gameArea.appendChild(house);
+                    houses.push({
+                        element: house,
+                        onFire: false,
+                        height: height
+                    });
+                }
+            }
+
+            // Create buildings
+            function createBuildings() {
+                // Clear existing buildings
+                buildings.forEach(building => building.element.remove());
+                buildings = [];
+
+                const buildingCount = 5 + currentLevel;
+                const buildingWidth = 60;
+                const spacing = (gameArea.offsetWidth - (buildingCount * buildingWidth)) / (buildingCount + 1);
+
+                for (let i = 0; i < buildingCount; i++) {
+                    const building = document.createElement('div');
+                    building.className = 'building';
+                    
+                    const height = 100 + Math.random() * 150;
+                    building.style.width = buildingWidth + 'px';
+                    building.style.height = height + 'px';
+                    building.style.left = spacing + i * (buildingWidth + spacing) + 'px';
+                    
+                    // Add windows to building
+                    const windowRows = Math.floor(height / 30);
+                    const windowCols = 2;
+                    
+                    for (let row = 0; row < windowRows; row++) {
+                        for (let col = 0; col < windowCols; col++) {
+                            const window = document.createElement('div');
+                            window.className = 'building-window';
+                            window.style.width = '12px';
+                            window.style.height = '15px';
+                            window.style.top = (10 + row * 30) + 'px';
+                            window.style.left = (15 + col * 20) + 'px';
+                            building.appendChild(window);
+                        }
+                    }
+                    
+                    gameArea.appendChild(building);
+                    buildings.push({
+                        element: building,
+                        onFire: false,
+                        height: height
+                    });
+                }
+            }
+
+            // Start timer
+            function startTimer() {
+                clearInterval(timerInterval);
+                timeLeft = 60;
+                updateTimer();
+                
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    updateTimer();
+                    
+                    if (timeLeft <= 10) {
+                        timerDisplay.style.color = '#e94560';
+                        if (timeLeft % 2 === 0) {
+                            playSound('timerwarning');
+                        }
+                    } else {
+                        timerDisplay.style.color = '#ff9800';
+                    }
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        // Game over due to timeout
+                        health = 0;
+                        updateHealthBar();
+                        gameOver();
+                    }
+                }, 1000);
+            }
+
+            // Update timer display
+            function updateTimer() {
+                timerDisplay.textContent = timeLeft;
+            }
+
+            // Move car automatically
+            function moveCar() {
+                if (!gameActive) return;
+                
+                carPosition += carSpeed * carDirection;
+                
+                if (carPosition >= 90) {
+                    carPosition = 90;
+                    carDirection = -1;
+                } else if (carPosition <= 10) {
+                    carPosition = 10;
+                    carDirection = 1;
+                }
+                
+                car.style.left = carPosition + '%';
+            }
+
+            // Key controls
+            document.addEventListener('keydown', (e) => {
+                if (!gameActive) return;
+                
+                if (e.key === 'r' || e.key === 'R') {
+                    if (timeLeft <= 10) {
+                        // Level up immediately
+                        score += 1000; // Bonus points
+                        updateScore();
+                        
+                        // Show level up effect
+                        levelUpEffect.style.display = 'block';
+                        setTimeout(() => {
+                            levelUpEffect.style.display = 'none';
+                        }, 1000);
+                        
+                        // Play level up sound
+                        playSound('levelup');
+                        
+                        // Complete level immediately
+                        levelComplete();
+                    } else {
+                        // Toggle rain
+                        if (rainActive) {
+                            deactivateRain();
+                        } else {
+                            activateRain();
+                        }
+                    }
+                } else if (e.key === ' ') {
+                    e.preventDefault();
+                    catchItemsAboveCar();
+                }
+            });
+
+            // Activate rain
+            function activateRain() {
+                if (rainActive) return;
+                
+                rainActive = true;
+                rain.style.display = 'block';
+                
+                // Create rain drops
+                for (let i = 0; i < 100; i++) {
+                    const drop = document.createElement('div');
+                    drop.className = 'rain-drop';
+                    drop.style.left = Math.random() * 100 + '%';
+                    drop.style.animationDuration = (Math.random() * 0.5 + 0.5) + 's';
+                    rain.appendChild(drop);
+                }
+                
+                // Play sound effect
+                playSound('rain');
+                
+                // Set interval to continuously extinguish fires and restore health
+                rainInterval = setInterval(() => {
+                    let buildingExtinguished = false;
+                    
+                    // Check buildings
+                    buildings.forEach(building => {
+                        if (building.onFire) {
+                            building.onFire = false;
+                            building.element.classList.remove('on-fire');
+                            buildingExtinguished = true;
+                            
+                            // Add score for extinguishing building
+                            score += 50;
+                            updateScore();
+                            playSound('score');
+                            
+                            // Show score popup
+                            const scorePopup = document.createElement('div');
+                            scorePopup.className = 'score-popup';
+                            scorePopup.textContent = '+50';
+                            scorePopup.style.left = building.element.style.left;
+                            scorePopup.style.bottom = (parseInt(building.element.style.height) + 100) + 'px';
+                            gameArea.appendChild(scorePopup);
+                            
+                            setTimeout(() => scorePopup.remove(), 1000);
+                            
+                            // Create water splash effect
+                            const splash = document.createElement('div');
+                            splash.className = 'water-splash';
+                            splash.textContent = '💧';
+                            splash.style.left = building.element.style.left;
+                            splash.style.bottom = '100px';
+                            gameArea.appendChild(splash);
+                            
+                            setTimeout(() => splash.remove(), 500);
+                            
+                            // Play water sound
+                            playSound('water');
+                            
+                            // Restore health quickly
+                            health = Math.min(100, health + 25);
+                            updateHealthBar();
+                            
+                            // Show health increase effect
+                            const healthEffect = document.createElement('div');
+                            healthEffect.className = 'health-increase';
+                            healthEffect.textContent = '+25';
+                            healthEffect.style.left = building.element.style.left;
+                            healthEffect.style.bottom = (parseInt(building.element.style.height) + 100) + 'px';
+                            gameArea.appendChild(healthEffect);
+                            
+                            setTimeout(() => healthEffect.remove(), 1000);
+                            
+                            // Play health restore sound
+                            playSound('healthrestore');
+                            
+                            // Chance to spawn extra life when extinguishing fire
+                            if (Math.random() < 0.3) {
+                                createFallingItem(true, 'life');
+                                showAIMessage("Extra life appeared!");
+                            }
+                        }
+                    });
+                    
+                    // Check houses
+                    houses.forEach(house => {
+                        if (house.onFire) {
+                            house.onFire = false;
+                            house.element.classList.remove('on-fire');
+                            buildingExtinguished = true;
+                            
+                            // Add score for extinguishing house
+                            score += 30;
+                            updateScore();
+                            playSound('score');
+                            
+                            // Show score popup
+                            const scorePopup = document.createElement('div');
+                            scorePopup.className = 'score-popup';
+                            scorePopup.textContent = '+30';
+                            scorePopup.style.left = house.element.style.left;
+                            scorePopup.style.bottom = (parseInt(house.element.style.height) + 100) + 'px';
+                            gameArea.appendChild(scorePopup);
+                            
+                            setTimeout(() => scorePopup.remove(), 1000);
+                            
+                            // Create water splash effect
+                            const splash = document.createElement('div');
+                            splash.className = 'water-splash';
+                            splash.textContent = '💧';
+                            splash.style.left = house.element.style.left;
+                            splash.style.bottom = '100px';
+                            gameArea.appendChild(splash);
+                            
+                            setTimeout(() => splash.remove(), 500);
+                            
+                            // Play water sound
+                            playSound('water');
+                            
+                            // Restore health
+                            health = Math.min(100, health + 15);
+                            updateHealthBar();
+                            
+                            // Show health increase effect
+                            const healthEffect = document.createElement('div');
+                            healthEffect.className = 'health-increase';
+                            healthEffect.textContent = '+15';
+                            healthEffect.style.left = house.element.style.left;
+                            healthEffect.style.bottom = (parseInt(house.element.style.height) + 100) + 'px';
+                            gameArea.appendChild(healthEffect);
+                            
+                            setTimeout(() => healthEffect.remove(), 1000);
+                            
+                            // Play health restore sound
+                            playSound('healthrestore');
+                        }
+                    });
+                }, 500);
+            }
+
+            // Deactivate rain
+            function deactivateRain() {
+                if (!rainActive) return;
+                
+                rainActive = false;
+                rain.style.display = 'none';
+                rain.innerHTML = '';
+                
+                // Clear rain interval
+                clearInterval(rainInterval);
+            }
+
+            // Catch items above the car
+            function catchItemsAboveCar() {
+                const carRect = car.getBoundingClientRect();
+                const gameAreaRect = gameArea.getBoundingClientRect();
+                
+                for (let i = fallingItems.length - 1; i >= 0; i--) {
+                    const item = fallingItems[i];
+                    const itemRect = item.element.getBoundingClientRect();
+                    
+                    // Check if item is above the car
+                    if (
+                        itemRect.bottom >= carRect.top - 50 &&
+                        itemRect.top <= carRect.bottom &&
+                        itemRect.right >= carRect.left &&
+                        itemRect.left <= carRect.right
+                    ) {
+                        if (item.isPowerUp || !item.onFire) {
+                            // Caught a power-up or safe hoodie
+                            if (item.isPowerUp) {
+                                activatePowerUp(item.type);
+                            } else {
+                                score += 10;
+                                updateScore();
+                                playSound('catch');
+                                
+                                // Create catch effect
+                                const catchEffect = document.createElement('div');
+                                catchEffect.className = 'catch-effect';
+                                catchEffect.textContent = '✓';
+                                catchEffect.style.left = item.x + '%';
+                                catchEffect.style.top = item.y + 'px';
+                                gameArea.appendChild(catchEffect);
+                                
+                                setTimeout(() => catchEffect.remove(), 500);
+                            }
+                            
+                            item.element.remove();
+                            fallingItems.splice(i, 1);
+                        }
+                    }
+                }
+            }
+
+            // Create falling item (hoodie or power-up)
+            function createFallingItem(forcePowerUp = false, forceType = null) {
+                if (!gameActive) return;
+
+                const item = document.createElement('div');
+                const isPowerUp = forcePowerUp || Math.random() < 0.1; // 10% chance for power-up
+                
+                if (isPowerUp) {
+                    item.className = 'power-up';
+                    let type;
+                    if (forceType) {
+                        type = forceType === 'life' ? '❤️' : forceType;
+                    } else {
+                        const powerUpTypes = ['🛡️', '💧', '❤️'];
+                        type = powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)];
+                    }
+                    item.textContent = type;
+                    item.dataset.type = type === '🛡️' ? 'shield' : type === '💧' ? 'water' : 'life';
+                } else {
+                    item.className = 'hoodie';
+                    const isOnFire = Math.random() < 0.7; // 70% chance to be on fire
+                    item.textContent = '🧥';
+                    if (isOnFire) {
+                        item.classList.add('on-fire');
+                        item.dataset.onFire = 'true';
+                    }
+                    
+                    // 30% chance to be a "from-left" hoodie
+                    if (Math.random() < 0.3) {
+                        item.classList.add('from-left');
+                        item.style.left = '0%';
+                    } else {
+                        item.style.left = Math.random() * 90 + 5 + '%';
+                    }
+                }
+                
+                item.style.top = '0px';
+                
+                gameArea.appendChild(item);
+                
+                const fallingItem = {
+                    element: item,
+                    x: parseFloat(item.style.left),
+                    y: 0,
+                    speed: 1 + Math.random() * 2 + (currentLevel * 0.2),
+                    isPowerUp: isPowerUp,
+                    type: item.dataset.type || null,
+                    onFire: item.dataset.onFire === 'true',
+                    fromLeft: item.classList.contains('from-left')
+                };
+                
+                fallingItems.push(fallingItem);
+            }
+
+            // Update falling items
+            function updateFallingItems() {
+                for (let i = fallingItems.length - 1; i >= 0; i--) {
+                    const item = fallingItems[i];
+                    item.y += item.speed;
+                    
+                    // If it's a "from-left" hoodie, also move horizontally
+                    if (item.fromLeft) {
+                        item.x += item.speed * 0.5;
+                        item.element.style.left = item.x + '%';
+                    }
+                    
+                    item.element.style.top = item.y + 'px';
+                    
+                    // Check if item hit a building
+                    if (item.y > gameArea.offsetHeight - 200) {
+                        const buildingIndex = Math.floor(item.x / 100 * buildings.length);
+                        if (buildingIndex >= 0 && buildingIndex < buildings.length) {
+                            const building = buildings[buildingIndex];
+                            
+                            if (item.onFire && !building.onFire) {
+                                building.onFire = true;
+                                building.element.classList.add('on-fire');
+                                playSound('fire');
+                                
+                                // Damage health
+                                if (!shieldActiveFlag) {
+                                    health -= 10;
+                                    updateHealthBar();
+                                    
+                                    if (health <= 0) {
+                                        gameOver();
+                                        return;
+                                    }
+                                }
+                            }
+                        }
+                        
+                        // Check if item hit a house
+                        const houseIndex = Math.floor(item.x / 100 * houses.length);
+                        if (houseIndex >= 0 && houseIndex < houses.length) {
+                            const house = houses[houseIndex];
+                            
+                            if (item.onFire && !house.onFire) {
+                                house.onFire = true;
+                                house.element.classList.add('on-fire');
+                                playSound('fire');
+                                
+                                // Damage health
+                                if (!shieldActiveFlag) {
+                                    health -= 5;
+                                    updateHealthBar();
+                                    
+                                    if (health <= 0) {
+                                        gameOver();
+                                        return;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    // Remove items that fall off screen
+                    if (item.y > gameArea.offsetHeight || item.x > 100) {
+                        item.element.remove();
+                        fallingItems.splice(i, 1);
+                    }
+                }
+            }
+
+            // Activate power-up
+            function activatePowerUp(type) {
+                playSound('powerup');
+                
+                switch (type) {
+                    case 'shield':
+                        shieldActiveFlag = true;
+                        shieldActive.style.display = 'block';
+                        showAIMessage("Shield activated! You're protected from fire!");
+                        setTimeout(() => {
+                            shieldActiveFlag = false;
+                            shieldActive.style.display = 'none';
+                        }, 10000);
+                        break;
+                    case 'water':
+                        waterSprayerActive = true;
+                        showAIMessage("Water sprayer activated! Press R to use!");
+                        // Auto-activate rain
+                        activateRain();
+                        break;
+                    case 'life':
+                        extraLives++;
+                        health = Math.min(100, health + 25);
+                        updateHealthBar();
+                        showAIMessage("Extra life! Health restored!");
+                        break;
+                }
+                
+                score += 50;
+                updateScore();
+            }
+
+            // Update health bar
+            function updateHealthBar() {
+                healthBar.style.width = health + '%';
+                
+                if (health < 30) {
+                    healthBar.style.backgroundColor = '#e94560';
+                } else if (health < 60) {
+                    healthBar.style.backgroundColor = '#ff9800';
+                } else {
+                    healthBar.style.backgroundColor = '#4caf50';
+                }
+            }
+
+            // Update score
+            function updateScore() {
+                scoreDisplay.textContent = score;
+            }
+
+            // Show AI message
+            function showAIMessage(message) {
+                aiMessage.textContent = message;
+                aiVoice.style.display = 'block';
+                
+                setTimeout(() => {
+                    aiVoice.style.display = 'none';
+                }, 3000);
+            }
+
+            // Check level completion
+            function checkLevelCompletion() {
+                const levelScoreThreshold = 500 * currentLevel;
+                
+                if (score >= levelScoreThreshold) {
+                    levelComplete();
+                }
+            }
+
+            // Level complete
+            function levelComplete() {
+                gameActive = false;
+                clearInterval(timerInterval);
+                clearInterval(rainInterval);
+                levelScoreDisplay.textContent = score;
+                levelCompleteScreen.style.display = 'block';
+                playSound('levelcomplete');
+            }
+
+            // Next level
+            nextLevelBtn.addEventListener('click', () => {
+                currentLevel++;
+                currentLevelDisplay.textContent = currentLevel;
+                levelCompleteScreen.style.display = 'none';
+                
+                // Reset for next level
+                health = 100; // Full health restoration
+                updateHealthBar();
+                carSpeed = Math.min(10, 5 + currentLevel * 0.5);
+                
+                // Clear existing elements
+                buildings.forEach(building => building.element.remove());
+                houses.forEach(house => house.element.remove());
+                trees.forEach(tree => tree.remove());
+                clouds.forEach(cloud => cloud.remove());
+                stars.forEach(star => star.remove());
+                fallingItems.forEach(item => item.element.remove());
+                
+                buildings = [];
+                houses = [];
+                trees = [];
+                clouds = [];
+                stars = [];
+                fallingItems = [];
+                
+                // Create new elements
+                createBuildings();
+                createHouses();
+                createTrees();
+                createClouds();
+                createStars();
+                
+                // Restart timer
+                startTimer();
+                
+                gameActive = true;
+                showAIMessage("Level " + currentLevel + "! Things are getting hotter!");
+            });
+
+            // Game over
+            function gameOver() {
+                gameActive = false;
+                clearInterval(timerInterval);
+                clearInterval(rainInterval);
+                finalScoreDisplay.textContent = score;
+                gameOverScreen.style.display = 'block';
+                playSound('gameover');
+            }
+
+            // Restart game
+            restartBtn.addEventListener('click', () => {
+                // Reset game state
+                health = 100;
+                score = 0;
+                currentLevel = 1;
+                carPosition = 50;
+                carSpeed = 5;
+                carDirection = 1;
+                shieldActiveFlag = false;
+                waterSprayerActive = false;
+                extraLives = 0;
+                rainActive = false;
+                
+                // Update displays
+                healthBar.style.width = '100%';
+                healthBar.style.backgroundColor = '#4caf50';
+                scoreDisplay.textContent = '0';
+                currentLevelDisplay.textContent = '1';
+                car.style.left = '50%';
+                
+                // Clear existing elements
+                buildings.forEach(building => building.element.remove());
+                houses.forEach(house => house.element.remove());
+                trees.forEach(tree => tree.remove());
+                clouds.forEach(cloud => cloud.remove());
+                stars.forEach(star => star.remove());
+                fallingItems.forEach(item => item.element.remove());
+                
+                buildings = [];
+                houses = [];
+                trees = [];
+                clouds = [];
+                stars = [];
+                fallingItems = [];
+                
+                // Hide game over screen
+                gameOverScreen.style.display = 'none';
+                
+                // Create new elements
+                createBuildings();
+                createHouses();
+                createTrees();
+                createClouds();
+                createStars();
+                
+                // Restart timer
+                startTimer();
+                
+                gameActive = true;
+                showAIMessage("Game restarted! Good luck!");
+            });
+
+            // Game loop
+            function gameLoop() {
+                if (gameActive) {
+                    moveCar();
+                    updateFallingItems();
+                    checkLevelCompletion();
+                    
+                    // Create new falling items randomly
+                    if (Math.random() < 0.02 + (currentLevel * 0.005)) {
+                        createFallingItem();
+                    }
+                }
+                
+                requestAnimationFrame(gameLoop);
+            }
+
+            // Start the game
+            initGame();
+        });
+    </script>
+</body>
+</html>
